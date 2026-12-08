@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Koloq contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+#
+# The kernel's tests on a published Koloq kit: the kit's install script (its address in
+# the repository variable KOLOQ_INSTALL_URL) puts koloq-repl on the PATH, then every test runs
+# against it -- the cells cut, the greeting, the conformance suite, a notebook run whole.
+name: ci
+
+# Run by hand only until the toolchain's releases are public: the install script cannot fetch
+# a kit before, so every run would fail. Then this becomes:
+#   on: { push: , pull_request: , schedule: [{ cron: "0 5 * * 1" }] }   (weekly: a new kit
+#   must still serve this kernel)
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.9", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the Koloq kit
+        env:
+          KOLOQ_INSTALL_URL: ${{ vars.KOLOQ_INSTALL_URL }}
+        run: |
+          curl -fsSL "$KOLOQ_INSTALL_URL" | sh
+          echo "$HOME/.koloq/bin" >> "$GITHUB_PATH"
+      - name: Install the kernel
+        run: |
+          python -m pip install -e ".[test]"
+          python -m koloq_kernel.install --prefix "$(python -c 'import sys; print(sys.prefix)')"
+      - name: Test
+        run: |
+          koloq-repl --version
+          python -m unittest discover -s tests -v

@@ -1,0 +1,32 @@
+# Copyright (c) 2026 Koloq contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jupyter-koloq"
+version = "0.1.0"
+description = "The Jupyter kernel of Koloq, a wrapper around koloq-repl --json"
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+authors = [{ name = "Koloq contributors" }]
+requires-python = ">=3.9"
+dependencies = ["ipykernel>=6", "jupyter_client>=7"]
+keywords = ["jupyter", "kernel", "koloq", "notebook"]
+classifiers = [
+    "Framework :: Jupyter",
+    "Programming Language :: Python :: 3",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Intended Audience :: Developers",
+]
+
+[project.optional-dependencies]
+test = ["jupyter_kernel_test", "nbclient", "nbformat"]
+
+[project.scripts]
+jupyter-koloq-install = "koloq_kernel.install:main"
+
+[tool.setuptools]
+packages = ["koloq_kernel"]
