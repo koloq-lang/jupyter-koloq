@@ -9,7 +9,7 @@ what a cell declares serves the cells after it.
 | | |
 |---|---|
 | `koloq-repl --json` | **protocol 1**, from a Koloq kit of **build 32** or later (`koloq-repl --version` gives the build) |
-| Python | 3.9 or later, with `ipykernel` 6 and `jupyter_client` 7 or later |
+| Python | 3.10 or later, with `ipykernel` 6 and `jupyter_client` 7 or later |
 | systems | macOS and Linux |
 
 The kernel reads the greeting `koloq-repl --json` writes first (`{"koloq-repl": "<version> (build
@@ -43,7 +43,7 @@ It lives apart from the toolchain because it depends on the `koloq-repl --json` 
 the toolchain's sources. Its name on PyPI is `jupyter-koloq`.
 
 `.github/workflows/ci.yml` installs the newest published kit with its install script, then
-runs the tests on macOS and Linux, with Python 3.9 and 3.13, on each push and pull request,
+runs the tests on macOS and Linux, with Python 3.10 and 3.13, on each push and pull request,
 and each week too: a new kit must still serve this kernel. It also builds the package and
 checks it as PyPI will read it. `.github/workflows/release.yml` publishes the package on PyPI
 when a tag `v<version>` is pushed, the version that of `pyproject.toml`.

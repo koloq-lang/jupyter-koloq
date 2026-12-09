@@ -11,7 +11,7 @@ description = "The Jupyter kernel of Koloq, a wrapper around koloq-repl --json"
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 authors = [{ name = "Koloq contributors" }]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = ["ipykernel>=6", "jupyter_client>=7"]
 keywords = ["jupyter", "kernel", "koloq", "notebook"]
 classifiers = [

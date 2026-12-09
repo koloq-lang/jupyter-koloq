@@ -15,8 +15,7 @@ on:
   workflow_dispatch:
 
 env:
-  # The kit's install script, as published with the toolchain; --pre takes the newest
-  # release, a pre-release included.
+  # The kit's install script, as published with the toolchain.
   KOLOQ_INSTALL_URL: https://raw.githubusercontent.com/koloq-lang/koloq/main/install/install.sh
 
 jobs:
@@ -25,16 +24,21 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        python: ["3.9", "3.13"]
+        python: ["3.10", "3.13"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+      # The newest release, a pre-release included, found with the job's token: the script's
+      # own lookup (--pre) asks GitHub's API without one, which shared runners exhaust.
       - name: Install the Koloq kit
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          curl -fsSL "$KOLOQ_INSTALL_URL" | sh -s -- --pre
+          tag=$(gh release list -R koloq-lang/koloq -L 1 --json tagName -q '.[0].tagName')
+          curl -fsSL "$KOLOQ_INSTALL_URL" | sh -s -- --version "$tag"
           echo "$HOME/.koloq/bin" >> "$GITHUB_PATH"
       - name: Install the kernel
         run: |
