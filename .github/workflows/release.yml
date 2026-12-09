@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Koloq contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+#
+# Publishes the kernel on PyPI when a tag v<version> is pushed, the version that of
+# pyproject.toml. PyPI trusts this workflow (trusted publishing, no token): the project
+# jupyter-koloq names the repository koloq-lang/jupyter-koloq, this file and the
+# environment pypi.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: The tag names the package's version
+        run: |
+          version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          test "v$version" = "$GITHUB_REF_NAME" || {
+              echo "the tag $GITHUB_REF_NAME is not v$version, the version of pyproject.toml" >&2
+              exit 1
+          }
+      - name: Build the sdist and the wheel
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/jupyter-koloq/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

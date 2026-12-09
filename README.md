@@ -40,24 +40,35 @@ closed). What an entry shows comes after what the whole cell wrote, not between 
 ## Its repository
 
 It lives apart from the toolchain because it depends on the `koloq-repl --json` protocol, not on
-the toolchain's sources. Its name on PyPI is `jupyter-koloq`. `.github/workflows/ci.yml` runs the tests on a published kit (its
-install script's address in the repository variable `KOLOQ_INSTALL_URL`), on macOS and Linux,
-with Python 3.9 and 3.13. **It runs by hand only** (`workflow_dispatch`) until the toolchain's
-releases are public; then it runs on each push and pull request, and each week too: a new kit
-must still serve this kernel.
+the toolchain's sources. Its name on PyPI is `jupyter-koloq`.
 
-## Install and try it
+`.github/workflows/ci.yml` installs the newest published kit with its install script, then
+runs the tests on macOS and Linux, with Python 3.9 and 3.13, on each push and pull request,
+and each week too: a new kit must still serve this kernel. It also builds the package and
+checks it as PyPI will read it. `.github/workflows/release.yml` publishes the package on PyPI
+when a tag `v<version>` is pushed, the version that of `pyproject.toml`.
 
-`koloq-repl` on the `PATH` (a Koloq kit's `bin`, or a development environment), or its
-path in `KOLOQ_REPL`:
+## Install it
+
+A Koloq kit first, which puts `koloq-repl` on the `PATH` (https://koloq.org/install). Then, in
+the Python environment that runs Jupyter:
+
+```
+pip install jupyter-koloq
+jupyter-koloq-install            # the kernel spec `koloq`, in this environment
+```
+
+`jupyter-koloq-install --user` installs the kernel spec for the user instead. The kernel
+finds `koloq-repl` on the `PATH`, or at the path in `KOLOQ_REPL`. Pick the kernel **Koloq**
+in Jupyter, or `jupyter console --kernel koloq`.
+
+## Work on it
 
 ```
 python -m venv .venv
 .venv/bin/pip install -e .
 .venv/bin/python -m koloq_kernel.install          # the kernel spec `koloq`, in the venv
 ```
-
-`--user` installs the kernel spec for the user instead.
 
 ## Tests
 
